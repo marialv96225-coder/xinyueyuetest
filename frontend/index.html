@@ -376,7 +376,7 @@
                 formData.append('mbti', mbti);
                 
                 // 发送请求到后端
-                fetch('http://localhost:3000/analyze', {
+                fetch('/analyze', {
                     method: 'POST',
                     body: formData
                 })
