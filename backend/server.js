@@ -16,16 +16,16 @@ app.use((req, res, next) => {
     next();
 });
 
-// 配置multer存储
-const storage = multer.diskStorage({
-    destination: function (req, file, cb) {
-        cb(null, 'uploads/');
-    },
-    filename: function (req, file, cb) {
-        cb(null, Date.now() + '-' + file.originalname);
-    }
+// 静态文件服务
+app.use(express.static('public'));
+
+// 提供前端页面
+app.get('/', (req, res) => {
+    res.sendFile(path.join(__dirname, '../frontend/index.html'));
 });
 
+// 配置multer存储（使用内存存储，适用于无服务器环境）
+const storage = multer.memoryStorage();
 const upload = multer({ storage: storage });
 
 // 分析路由
@@ -74,8 +74,8 @@ app.post('/analyze', upload.any(), async (req, res) => {
         
         // 为每个图片添加到用户输入内容中
         req.files.forEach((file, index) => {
-            // 读取图片文件为base64
-            const imageData = fs.readFileSync(file.path, { encoding: 'base64' });
+            // 从内存中读取图片文件为base64
+            const imageData = file.buffer.toString('base64');
             // 构建图片URL（使用data URL）
             const imageUrl = `data:image/jpeg;base64,${imageData}`;
             // 添加图片到用户输入内容
@@ -133,30 +133,15 @@ app.post('/analyze', upload.any(), async (req, res) => {
                 // 解析分析结果
                 const result = parseAnalysisResult(analysisResult);
                 
-                // 删除上传的临时文件
-                req.files.forEach(file => {
-                    fs.unlinkSync(file.path);
-                });
-                
                 res.json(result);
             } else {
                 console.error('无法找到有效的分析结果');
-                
-                // 删除上传的临时文件
-                req.files.forEach(file => {
-                    fs.unlinkSync(file.path);
-                });
                 
                 res.status(500).json({ error: '无法获取分析结果' });
             }
         } catch (apiError) {
             console.error('API调用失败:', apiError);
             console.error('API错误响应:', apiError.response ? apiError.response.data : '无响应数据');
-            
-            // 删除上传的临时文件
-            req.files.forEach(file => {
-                fs.unlinkSync(file.path);
-            });
             
             res.status(500).json({ error: `API调用失败: ${apiError.message}` });
         }
