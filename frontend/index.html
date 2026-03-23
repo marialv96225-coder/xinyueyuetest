@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>朋友圈人格分析</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #2c3e50;
+        }
+        
+        .section {
+            background-color: white;
+            border-radius: 10px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .upload-area {
+            border: 2px dashed #ddd;
+            border-radius: 10px;
+            padding: 40px;
+            text-align: center;
+            margin-bottom: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .upload-area:hover {
+            border-color: #3498db;
+            background-color: #f9f9f9;
+        }
+        
+        .upload-area input[type="file"] {
+            display: none;
+        }
+        
+        .upload-area label {
+            display: block;
+            cursor: pointer;
+        }
+        
+        .upload-area i {
+            font-size: 48px;
+            color: #ddd;
+            margin-bottom: 10px;
+        }
+        
+        .upload-area p {
+            margin-bottom: 10px;
+            color: #666;
+        }
+        
+        .image-preview {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .preview-item {
+            position: relative;
+            width: 100px;
+            height: 100px;
+            border-radius: 5px;
+            overflow: hidden;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .preview-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .preview-item .remove-btn {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background-color: rgba(255,0,0,0.8);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 12px 30px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        
+        .btn:hover {
+            background-color: #2980b9;
+        }
+        
+        .btn:disabled {
+            background-color: #bdc3c7;
+            cursor: not-allowed;
+        }
+        
+        .result-section {
+            display: none;
+        }
+        
+        .result-content {
+            margin-top: 20px;
+        }
+        
+        .result-item {
+            margin-bottom: 20px;
+        }
+        
+        .result-item h3 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .result-item p {
+            color: #666;
+            line-height: 1.8;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+        
+        .loading-spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .error-message {
+            color: #e74c3c;
+            margin-top: 10px;
+            text-align: center;
+        }
+        
+        .share-section {
+            margin-top: 30px;
+            text-align: center;
+        }
+        
+        .share-btn {
+            background-color: #27ae60;
+            margin-right: 10px;
+        }
+        
+        .share-btn:hover {
+            background-color: #219a52;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>一击制胜搞定ta</h1>
+        
+        <!-- 上传区域 -->
+        <div class="section upload-section">
+            <h2>上传朋友圈截图</h2>
+            <p>请上传至少5张对方朋友圈的截图，系统将分析对方的性格特点，帮助您更好地了解对方。</p>
+            
+            <div style="margin-bottom: 20px;">
+                <label for="mbti">对方的MBTI类型：</label>
+                <input type="text" id="mbti" placeholder="例如：INTJ，不知道可以填不清楚" style="width: 100%; padding: 10px; margin-top: 5px; border: 1px solid #ddd; border-radius: 5px;">
+                <p style="font-size: 12px; color: #666; margin-top: 5px;">如果不知道ta的MBTI可以填写不清楚，我们会为他推断。</p>
+            </div>
+            
+            <div class="upload-area">
+                <input type="file" id="file-input" accept="image/*" multiple>
+                <label for="file-input">
+                    <i>📷</i>
+                    <p>点击或拖拽图片到此处上传</p>
+                    <p>支持 JPG、PNG 格式，至少上传5张</p>
+                </label>
+            </div>
+            
+            <div class="image-preview" id="image-preview"></div>
+            
+            <div style="text-align: center; margin-top: 20px;">
+                <button class="btn" id="analyze-btn" disabled>开始分析</button>
+            </div>
+            
+            <div class="error-message" id="error-message"></div>
+        </div>
+        
+        <!-- 加载区域 -->
+        <div class="section loading" id="loading">
+            <div class="loading-spinner"></div>
+            <p>正在分析中，请稍候...</p>
+        </div>
+        
+        <!-- 结果区域 -->
+        <div class="section result-section" id="result-section">
+            <h2>分析结果</h2>
+            <div class="result-content" id="result-content">
+                <!-- 分析结果将在这里显示 -->
+            </div>
+            
+            <div class="share-section">
+                <button class="btn share-btn" id="share-btn">分享结果</button>
+                <button class="btn" id="retry-btn">重新分析</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const fileInput = document.getElementById('file-input');
+            const imagePreview = document.getElementById('image-preview');
+            const analyzeBtn = document.getElementById('analyze-btn');
+            const errorMessage = document.getElementById('error-message');
+            const loading = document.getElementById('loading');
+            const resultSection = document.getElementById('result-section');
+            const resultContent = document.getElementById('result-content');
+            const shareBtn = document.getElementById('share-btn');
+            const retryBtn = document.getElementById('retry-btn');
+            
+            let selectedFiles = [];
+            
+            // 处理文件上传
+            fileInput.addEventListener('change', function(e) {
+                const files = e.target.files;
+                if (files.length > 0) {
+                    for (let i = 0; i < files.length; i++) {
+                        const file = files[i];
+                        if (file.type.startsWith('image/')) {
+                            selectedFiles.push(file);
+                            addPreview(file);
+                        }
+                    }
+                    updateAnalyzeButton();
+                }
+            });
+            
+            // 处理拖拽上传
+            const uploadArea = document.querySelector('.upload-area');
+            uploadArea.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                uploadArea.style.borderColor = '#3498db';
+            });
+            
+            uploadArea.addEventListener('dragleave', function() {
+                uploadArea.style.borderColor = '#ddd';
+            });
+            
+            uploadArea.addEventListener('drop', function(e) {
+                e.preventDefault();
+                uploadArea.style.borderColor = '#ddd';
+                
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    for (let i = 0; i < files.length; i++) {
+                        const file = files[i];
+                        if (file.type.startsWith('image/')) {
+                            selectedFiles.push(file);
+                            addPreview(file);
+                        }
+                    }
+                    updateAnalyzeButton();
+                }
+            });
+            
+            // 添加预览
+            function addPreview(file) {
+                const previewItem = document.createElement('div');
+                previewItem.className = 'preview-item';
+                previewItem.dataset.index = selectedFiles.length - 1;
+                
+                const img = document.createElement('img');
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+                
+                const removeBtn = document.createElement('button');
+                removeBtn.className = 'remove-btn';
+                removeBtn.textContent = '×';
+                removeBtn.addEventListener('click', function() {
+                    const index = parseInt(previewItem.dataset.index);
+                    selectedFiles.splice(index, 1);
+                    previewItem.remove();
+                    updatePreviewIndices();
+                    updateAnalyzeButton();
+                });
+                
+                previewItem.appendChild(img);
+                previewItem.appendChild(removeBtn);
+                imagePreview.appendChild(previewItem);
+            }
+            
+            // 更新预览项的索引
+            function updatePreviewIndices() {
+                const previewItems = document.querySelectorAll('.preview-item');
+                previewItems.forEach((item, index) => {
+                    item.dataset.index = index;
+                });
+            }
+            
+            // 更新分析按钮状态
+            function updateAnalyzeButton() {
+                if (selectedFiles.length >= 5) {
+                    analyzeBtn.disabled = false;
+                    errorMessage.textContent = '';
+                } else {
+                    analyzeBtn.disabled = true;
+                    errorMessage.textContent = `请至少上传5张图片，当前已上传 ${selectedFiles.length} 张`;
+                }
+            }
+            
+            // 分析按钮点击事件
+            analyzeBtn.addEventListener('click', function() {
+                if (selectedFiles.length < 5) {
+                    errorMessage.textContent = '请至少上传5张图片';
+                    return;
+                }
+                
+                // 显示加载状态
+                loading.style.display = 'block';
+                
+                // 获取用户填写的MBTI类型
+                const mbti = document.getElementById('mbti').value;
+                
+                // 构建FormData
+                const formData = new FormData();
+                selectedFiles.forEach((file, index) => {
+                    formData.append(`images${index}`, file);
+                });
+                formData.append('mbti', mbti);
+                
+                // 发送请求到后端
+                fetch('http://localhost:3000/analyze', {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(response => response.json())
+                .then(data => {
+                    // 隐藏加载状态
+                    loading.style.display = 'none';
+                    
+                    if (data.error) {
+                        errorMessage.textContent = data.error;
+                    } else {
+                        // 显示结果
+                        displayResult(data);
+                    }
+                })
+                .catch(error => {
+                    // 隐藏加载状态
+                    loading.style.display = 'none';
+                    
+                    // 显示错误信息
+                    errorMessage.textContent = '分析失败，请重试';
+                    console.error('Error:', error);
+                });
+            });
+            
+            // 显示分析结果
+            function displayResult(data) {
+                resultSection.style.display = 'block';
+                
+                let resultHTML = '';
+                
+                // 先显示一击制胜的交往技巧
+                if (data.strategy) {
+                    resultHTML += `
+                        <div class="result-item">
+                            <h3>一击制胜交往技巧</h3>
+                            <p>${data.strategy}</p>
+                        </div>
+                    `;
+                }
+                
+                // 然后显示其他内容
+                if (data.mbti) {
+                    resultHTML += `
+                        <div class="result-item">
+                            <h3>MBTI人格类型</h3>
+                            <p>${data.mbti}</p>
+                        </div>
+                    `;
+                }
+                
+                if (data.personality) {
+                    resultHTML += `
+                        <div class="result-item">
+                            <h3>性格特点</h3>
+                            <p>${data.personality}</p>
+                        </div>
+                    `;
+                }
+                
+                if (data.interests) {
+                    resultHTML += `
+                        <div class="result-item">
+                            <h3>兴趣爱好</h3>
+                            <p>${data.interests}</p>
+                        </div>
+                    `;
+                }
+                
+                if (data.values) {
+                    resultHTML += `
+                        <div class="result-item">
+                            <h3>价值观</h3>
+                            <p>${data.values}</p>
+                        </div>
+                    `;
+                }
+                
+                if (data.lifestyle) {
+                    resultHTML += `
+                        <div class="result-item">
+                            <h3>生活方式</h3>
+                            <p>${data.lifestyle}</p>
+                        </div>
+                    `;
+                }
+                
+                resultContent.innerHTML = resultHTML;
+            }
+            
+            // 分享按钮点击事件
+            shareBtn.addEventListener('click', function() {
+                // 这里可以实现分享功能
+                alert('分享功能开发中');
+            });
+            
+            // 重新分析按钮点击事件
+            retryBtn.addEventListener('click', function() {
+                // 重置表单
+                selectedFiles = [];
+                imagePreview.innerHTML = '';
+                resultSection.style.display = 'none';
+                errorMessage.textContent = '';
+                updateAnalyzeButton();
+            });
+        });
+    </script>
+</body>
+</html>
